@@ -103,7 +103,7 @@ func TestDropServiceHandlerCaller(t *testing.T) {
 	testCaller := caller.NewMockCaller()
 	for _, tc := range testCases {
 		store := stores.NewMockServiceStore()
-		handler := NewAddServiceHandler(store, testCaller)
+		handler := NewAddDropServiceHandler(store, testCaller)
 		testCaller.SetReturnString(tc.cString)
 		testCaller.SetReturnError(tc.cError)
 		t.Run(tc.name, func(t *testing.T) {

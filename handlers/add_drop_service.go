@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/nplatte/server-manager-host/caller"
@@ -47,7 +46,6 @@ func (h *AddDropServiceHandler) POST(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	fmt.Println(r.URL.Path)
 	switch r.URL.Path {
 	case "/add/service":
 		_, err := h.c.AddService(serviceName)
