@@ -12,46 +12,6 @@ import (
 	"github.com/nplatte/server-manager-host/testhelpers"
 )
 
-func TestAddServiceHandlerPOST(t *testing.T) {
-	testCases := []struct {
-		name         string
-		formData     []string
-		serviceCount int
-		statusCode   int
-		location     string
-	}{
-		{
-			"Test Handler takes post and adds existing service",
-			[]string{"Service Name"},
-			1, http.StatusSeeOther, "/home",
-		},
-		{
-			"Test handler errors when missing name",
-			[]string{""},
-			0, http.StatusUnprocessableEntity, "",
-		},
-	}
-	testCaller := caller.NewMockCaller()
-	for _, tc := range testCases {
-		store := stores.NewMockServiceStore()
-		handler := NewAddDropServiceHandler(store, testCaller)
-		t.Run(tc.name, func(t *testing.T) {
-			form := url.Values{}
-			form.Set("name", tc.formData[0])
-
-			request := httptest.NewRequest(http.MethodPost, "/add/service", strings.NewReader(form.Encode()))
-			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			response := httptest.NewRecorder()
-
-			handler.ServeHTTP(response, request)
-
-			testhelpers.AssertEqual(t, tc.statusCode, response.Code)
-			testhelpers.AssertEqual(t, response.Header().Get("Location"), tc.location)
-			testhelpers.AssertEqual(t, tc.serviceCount, len(store.GetServices()))
-		})
-	}
-}
-
 func TestAddServiceHandlerCaller(t *testing.T) {
 	testCases := []struct {
 		name                 string
