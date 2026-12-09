@@ -12,18 +12,6 @@ import (
 	"github.com/nplatte/server-manager-host/testhelpers"
 )
 
-func TestAddServiceHandlerGET(t *testing.T) {
-	handler := NewAddDropServiceHandler(stores.NewMockServiceStore(), caller.NewMockCaller())
-	t.Run("Test GET returns status 200", func(t *testing.T) {
-		request := httptest.NewRequest(http.MethodGet, "/add/service", nil)
-		response := httptest.NewRecorder()
-
-		handler.ServeHTTP(response, request)
-
-		testhelpers.AssertEqual(t, http.StatusOK, response.Code)
-	})
-}
-
 func TestAddServiceHandlerPOST(t *testing.T) {
 	testCases := []struct {
 		name         string
