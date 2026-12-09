@@ -92,36 +92,38 @@ func TestAddDropServiceHandlerPOST(t *testing.T) {
 
 func TestAddServiceHandlerCaller(t *testing.T) {
 	testCases := []struct {
-		name                 string
-		expectedServiceCount int
-		expectecStatusCode   int
-		location             string
-		cString              string
-		cError               error
+		name                  string
+		url                   string
+		formData              []string
+		expectedServiceChange int
+		expectecStatusCode    int
+		redirectLocation      string
+		cString               string
+		cError                error
 	}{
 		{
-			"Test Caller returns Success",
-			1, http.StatusSeeOther, "/home",
-			"", nil,
+			"Test Caller returns Success", "/add/service",
+			[]string{"New Service"}, 1, http.StatusSeeOther,
+			"/home", "", nil,
 		},
 		{
-			"Test Caller Can't Reach Device",
-			0, http.StatusOK, "",
+			"Test Caller Can't Reach Device", "/add/service",
+			[]string{"New Service"}, 0, http.StatusOK, "",
 			"", caller.ErrUnreacable,
 		},
 		{
-			"Test Caller got ConnRefused",
-			0, http.StatusOK, "",
+			"Test Caller got ConnRefused", "/add/service",
+			[]string{"New Service"}, 0, http.StatusOK, "",
 			"", caller.ErrRefused,
 		},
 		{
-			"Test ServiceNotFound",
-			0, http.StatusOK, "",
+			"Test ServiceNotFound", "/add/service",
+			[]string{"New Service"}, 0, http.StatusOK, "",
 			"", caller.ErrServiceNotFound,
 		},
 		{
-			"Test Service Restricted",
-			0, http.StatusOK, "",
+			"Test Service Restricted", "/add/service",
+			[]string{"New Service"}, 0, http.StatusOK, "",
 			"", caller.ErrServiceRestricted,
 		},
 	}
@@ -132,6 +134,7 @@ func TestAddServiceHandlerCaller(t *testing.T) {
 		testCaller.SetReturnString(tc.cString)
 		testCaller.SetReturnError(tc.cError)
 		t.Run(tc.name, func(t *testing.T) {
+			startCount := len(store.GetServices())
 			form := url.Values{}
 			form.Set("name", "Service Name")
 
@@ -142,66 +145,70 @@ func TestAddServiceHandlerCaller(t *testing.T) {
 			handler.ServeHTTP(response, request)
 
 			testhelpers.AssertEqual(t, tc.expectecStatusCode, response.Code)
-			testhelpers.AssertEqual(t, response.Header().Get("Location"), tc.location)
-			testhelpers.AssertEqual(t, tc.expectedServiceCount, len(store.GetServices()))
+			testhelpers.AssertEqual(t, response.Header().Get("Location"), tc.redirectLocation)
+			testhelpers.AssertEqual(t, startCount+tc.expectedServiceChange, len(store.GetServices()))
 		})
 	}
 }
 
 func TestDropServiceHandlerCaller(t *testing.T) {
 	testCases := []struct {
-		name                 string
-		expectedServiceCount int
-		expectecStatusCode   int
-		location             string
-		cString              string
-		cError               error
+		name                  string
+		url                   string
+		formData              []string
+		expectedServiceChange int
+		expectecStatusCode    int
+		redirectLocation      string
+		cString               string
+		cError                error
 	}{
 		{
-			"Test Caller returns Success",
-			1, http.StatusSeeOther, "/home",
-			"", nil,
+			"Test Caller returns Success", "/drop/service",
+			[]string{"Old Service"}, -1, http.StatusSeeOther,
+			"/home", "", nil,
 		},
 		{
-			"Test Caller Can't Reach Device",
-			0, http.StatusOK, "",
+			"Test Caller Can't Reach Device", "/drop/service",
+			[]string{"Old Service"}, 0, http.StatusOK, "",
 			"", caller.ErrUnreacable,
 		},
 		{
-			"Test Caller got ConnRefused",
-			0, http.StatusOK, "",
+			"Test Caller got ConnRefused", "/drop/service",
+			[]string{"Old Service"}, 0, http.StatusOK, "",
 			"", caller.ErrRefused,
 		},
 		{
-			"Test ServiceNotFound",
-			0, http.StatusOK, "",
+			"Test ServiceNotFound", "/drop/service",
+			[]string{"Old Service"}, 0, http.StatusOK, "",
 			"", caller.ErrServiceNotFound,
 		},
 		{
-			"Test Service Restricted",
-			0, http.StatusOK, "",
+			"Test Service Restricted", "/drop/service",
+			[]string{"Old Service"}, 0, http.StatusOK, "",
 			"", caller.ErrServiceRestricted,
 		},
 	}
 	testCaller := caller.NewMockCaller()
 	for _, tc := range testCases {
 		store := stores.NewMockServiceStore()
+		store.AddService("Old Service")
 		handler := NewAddDropServiceHandler(store, testCaller)
 		testCaller.SetReturnString(tc.cString)
 		testCaller.SetReturnError(tc.cError)
 		t.Run(tc.name, func(t *testing.T) {
+			startCount := len(store.GetServices())
 			form := url.Values{}
-			form.Set("name", "Service Name")
+			form.Set("name", tc.formData[0])
 
-			request := httptest.NewRequest(http.MethodPost, "/drop/service", strings.NewReader(form.Encode()))
+			request := httptest.NewRequest(http.MethodPost, tc.url, strings.NewReader(form.Encode()))
 			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 			response := httptest.NewRecorder()
 
 			handler.ServeHTTP(response, request)
 
 			testhelpers.AssertEqual(t, tc.expectecStatusCode, response.Code)
-			testhelpers.AssertEqual(t, response.Header().Get("Location"), tc.location)
-			testhelpers.AssertEqual(t, tc.expectedServiceCount, len(store.GetServices()))
+			testhelpers.AssertEqual(t, response.Header().Get("Location"), tc.redirectLocation)
+			testhelpers.AssertEqual(t, startCount+tc.expectedServiceChange, len(store.GetServices()))
 		})
 	}
 }

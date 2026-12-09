@@ -17,6 +17,10 @@ func (c *MockCaller) AddService(IP string) (string, error) {
 	return c.returnString, c.returnError
 }
 
+func (c *MockCaller) DropService(IP string) (string, error) {
+	return c.returnString, c.returnError
+}
+
 func (c *MockCaller) SetReturnString(newValue string) {
 	c.returnString = newValue
 }

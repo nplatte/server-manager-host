@@ -59,7 +59,7 @@ func (h *AddDropServiceHandler) POST(w http.ResponseWriter, r *http.Request) {
 
 		http.Redirect(w, r, "/home", http.StatusSeeOther)
 	case "/drop/service":
-		_, err := h.c.AddService(serviceName)
+		_, err := h.c.DropService(serviceName)
 		if err != nil {
 			w.WriteHeader(http.StatusOK)
 			return

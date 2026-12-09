@@ -19,4 +19,5 @@ var (
 type Caller interface {
 	AddDevice(string) (string, error)
 	AddService(string) (string, error)
+	DropService(string) (string, error)
 }
