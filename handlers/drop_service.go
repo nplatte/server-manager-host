@@ -9,8 +9,8 @@ import (
 
 /*
 
-The Add Service Handler is the Handler that is responsible for adding a service that already exists on
-the target machine to the list of manageable services by the webserver
+The Drop Service Handler is the Handler that is responsible for dropping a service
+that exists on the target machine. It does not delete the service, just stop and unlist
 
 */
 
@@ -19,8 +19,8 @@ type DropServiceHandler struct {
 	c caller.Caller
 }
 
-func NewDropServiceHandler(store stores.ServiceStore, caller caller.Caller) (handler *AddServiceHandler) {
-	return &AddServiceHandler{s: store, c: caller}
+func NewDropServiceHandler(store stores.ServiceStore, caller caller.Caller) (handler *DropServiceHandler) {
+	return &DropServiceHandler{s: store, c: caller}
 }
 
 func (h *DropServiceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -55,7 +55,7 @@ func (h *DropServiceHandler) POST(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusSeeOther)
-	h.s.AddService(serviceName)
+	h.s.DropService(serviceName)
 
 	http.Redirect(w, r, "/home", http.StatusSeeOther)
 }

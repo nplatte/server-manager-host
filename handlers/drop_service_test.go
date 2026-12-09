@@ -13,7 +13,7 @@ import (
 )
 
 func TestDropServiceHandlerGET(t *testing.T) {
-	handler := NewAddServiceHandler(stores.NewMockServiceStore(), caller.NewMockCaller())
+	handler := NewDropServiceHandler(stores.NewMockServiceStore(), caller.NewMockCaller())
 	t.Run("Test GET returns status 200", func(t *testing.T) {
 		request := httptest.NewRequest(http.MethodGet, "/drop/service", nil)
 		response := httptest.NewRecorder()
@@ -35,23 +35,24 @@ func TestDropServiceHandlerPOST(t *testing.T) {
 		{
 			"Test Handler takes post and drops existing service",
 			[]string{"Service Name"},
-			1, http.StatusSeeOther, "/home",
+			0, http.StatusSeeOther, "/home",
 		},
 		{
 			"Test handler errors when missing name",
 			[]string{""},
-			0, http.StatusUnprocessableEntity, "",
+			1, http.StatusUnprocessableEntity, "",
 		},
 	}
 	testCaller := caller.NewMockCaller()
 	for _, tc := range testCases {
 		store := stores.NewMockServiceStore()
-		handler := NewAddServiceHandler(store, testCaller)
+		store.AddService("Service Name")
+		handler := NewDropServiceHandler(store, testCaller)
 		t.Run(tc.name, func(t *testing.T) {
 			form := url.Values{}
 			form.Set("name", tc.formData[0])
 
-			request := httptest.NewRequest(http.MethodPost, "/create/device", strings.NewReader(form.Encode()))
+			request := httptest.NewRequest(http.MethodPost, "/drop/service", strings.NewReader(form.Encode()))
 			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 			response := httptest.NewRecorder()
 
