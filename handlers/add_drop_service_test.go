@@ -33,62 +33,36 @@ func TestAddDropServiceHandlerGET(t *testing.T) {
 
 }
 
-func TestDropServiceHandlerPOST(t *testing.T) {
+func TestAddDropServiceHandlerPOST(t *testing.T) {
 	testCases := []struct {
-		name         string
-		formData     []string
-		serviceCount int
-		statusCode   int
-		location     string
+		name          string
+		url           string
+		formData      []string
+		changeInCount int
+		statusCode    int
+		location      string
 	}{
 		{
 			"Test Handler takes post and drops existing service",
-			[]string{"Service Name"},
-			0, http.StatusSeeOther, "/home",
+			"/drop/service",
+			[]string{"Old Service"},
+			-1, http.StatusSeeOther, "/home",
 		},
 		{
 			"Test handler errors when missing name",
+			"/drop/service",
 			[]string{""},
-			1, http.StatusUnprocessableEntity, "",
+			0, http.StatusUnprocessableEntity, "",
 		},
-	}
-	testCaller := caller.NewMockCaller()
-	for _, tc := range testCases {
-		store := stores.NewMockServiceStore()
-		store.AddService("Service Name")
-		handler := NewAddDropServiceHandler(store, testCaller)
-		t.Run(tc.name, func(t *testing.T) {
-			form := url.Values{}
-			form.Set("name", tc.formData[0])
-
-			request := httptest.NewRequest(http.MethodPost, "/drop/service", strings.NewReader(form.Encode()))
-			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			response := httptest.NewRecorder()
-
-			handler.ServeHTTP(response, request)
-
-			testhelpers.AssertEqual(t, tc.statusCode, response.Code)
-			testhelpers.AssertEqual(t, response.Header().Get("Location"), tc.location)
-			testhelpers.AssertEqual(t, tc.serviceCount, len(store.GetServices()))
-		})
-	}
-}
-
-func TestAddServiceHandlerPOST(t *testing.T) {
-	testCases := []struct {
-		name         string
-		formData     []string
-		serviceCount int
-		statusCode   int
-		location     string
-	}{
 		{
 			"Test Handler takes post and adds existing service",
-			[]string{"Service Name"},
+			"/add/service",
+			[]string{"New Service"},
 			1, http.StatusSeeOther, "/home",
 		},
 		{
 			"Test handler errors when missing name",
+			"/add/service",
 			[]string{""},
 			0, http.StatusUnprocessableEntity, "",
 		},
@@ -96,12 +70,14 @@ func TestAddServiceHandlerPOST(t *testing.T) {
 	testCaller := caller.NewMockCaller()
 	for _, tc := range testCases {
 		store := stores.NewMockServiceStore()
+		store.AddService("Old Service")
 		handler := NewAddDropServiceHandler(store, testCaller)
 		t.Run(tc.name, func(t *testing.T) {
+			startCount := len(store.GetServices())
 			form := url.Values{}
 			form.Set("name", tc.formData[0])
 
-			request := httptest.NewRequest(http.MethodPost, "/add/service", strings.NewReader(form.Encode()))
+			request := httptest.NewRequest(http.MethodPost, tc.url, strings.NewReader(form.Encode()))
 			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 			response := httptest.NewRecorder()
 
@@ -109,7 +85,7 @@ func TestAddServiceHandlerPOST(t *testing.T) {
 
 			testhelpers.AssertEqual(t, tc.statusCode, response.Code)
 			testhelpers.AssertEqual(t, response.Header().Get("Location"), tc.location)
-			testhelpers.AssertEqual(t, tc.serviceCount, len(store.GetServices()))
+			testhelpers.AssertEqual(t, startCount+tc.changeInCount, len(store.GetServices()))
 		})
 	}
 }
