@@ -19,7 +19,9 @@ func NewManagerHostServer() (server *ManagerHostServer) {
 	server = &ManagerHostServer{ServeMux: http.NewServeMux()}
 	server.HandleFunc("/home", handlers.HandleMain)
 	server.Handle("/create/device", handlers.NewCreateDeviceHandler(deviceStore, serverCaller))
-	server.Handle("/add/service", handlers.NewAddDropServiceHandler(serviceStore, serverCaller))
+	ADHandler := handlers.NewAddDropServiceHandler(serviceStore, serverCaller)
+	server.Handle("/add/service", ADHandler)
+	server.Handle("/drop/service", ADHandler)
 	return
 }
 
