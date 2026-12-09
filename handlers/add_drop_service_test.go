@@ -90,7 +90,7 @@ func TestAddDropServiceHandlerPOST(t *testing.T) {
 	}
 }
 
-func TestAddServiceHandlerCaller(t *testing.T) {
+func TestAddDropServiceHandlerCaller(t *testing.T) {
 	testCases := []struct {
 		name                  string
 		url                   string
@@ -126,44 +126,8 @@ func TestAddServiceHandlerCaller(t *testing.T) {
 			[]string{"New Service"}, 0, http.StatusOK, "",
 			"", caller.ErrServiceRestricted,
 		},
-	}
-	testCaller := caller.NewMockCaller()
-	for _, tc := range testCases {
-		store := stores.NewMockServiceStore()
-		handler := NewAddDropServiceHandler(store, testCaller)
-		testCaller.SetReturnString(tc.cString)
-		testCaller.SetReturnError(tc.cError)
-		t.Run(tc.name, func(t *testing.T) {
-			startCount := len(store.GetServices())
-			form := url.Values{}
-			form.Set("name", "Service Name")
-
-			request := httptest.NewRequest(http.MethodPost, "/add/service", strings.NewReader(form.Encode()))
-			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			response := httptest.NewRecorder()
-
-			handler.ServeHTTP(response, request)
-
-			testhelpers.AssertEqual(t, tc.expectecStatusCode, response.Code)
-			testhelpers.AssertEqual(t, response.Header().Get("Location"), tc.redirectLocation)
-			testhelpers.AssertEqual(t, startCount+tc.expectedServiceChange, len(store.GetServices()))
-		})
-	}
-}
-
-func TestDropServiceHandlerCaller(t *testing.T) {
-	testCases := []struct {
-		name                  string
-		url                   string
-		formData              []string
-		expectedServiceChange int
-		expectecStatusCode    int
-		redirectLocation      string
-		cString               string
-		cError                error
-	}{
 		{
-			"Test Caller returns Success", "/drop/service",
+			"Test Delete Caller returns Success", "/drop/service",
 			[]string{"Old Service"}, -1, http.StatusSeeOther,
 			"/home", "", nil,
 		},
