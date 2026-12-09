@@ -13,7 +13,7 @@ import (
 )
 
 func TestDropServiceHandlerGET(t *testing.T) {
-	handler := NewDropServiceHandler(stores.NewMockServiceStore(), caller.NewMockCaller())
+	handler := NewAddDropServiceHandler(stores.NewMockServiceStore(), caller.NewMockCaller())
 	t.Run("Test GET returns status 200", func(t *testing.T) {
 		request := httptest.NewRequest(http.MethodGet, "/drop/service", nil)
 		response := httptest.NewRecorder()
@@ -47,7 +47,7 @@ func TestDropServiceHandlerPOST(t *testing.T) {
 	for _, tc := range testCases {
 		store := stores.NewMockServiceStore()
 		store.AddService("Service Name")
-		handler := NewDropServiceHandler(store, testCaller)
+		handler := NewAddDropServiceHandler(store, testCaller)
 		t.Run(tc.name, func(t *testing.T) {
 			form := url.Values{}
 			form.Set("name", tc.formData[0])
@@ -110,7 +110,7 @@ func TestDropServiceHandlerCaller(t *testing.T) {
 			form := url.Values{}
 			form.Set("name", "Service Name")
 
-			request := httptest.NewRequest(http.MethodPost, "/add/service", strings.NewReader(form.Encode()))
+			request := httptest.NewRequest(http.MethodPost, "/drop/service", strings.NewReader(form.Encode()))
 			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 			response := httptest.NewRecorder()
 
